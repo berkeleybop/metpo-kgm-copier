@@ -1,0 +1,132 @@
+# METPO Ontology Curation Workflow Copier Template
+# Based on monarch-project-copier
+
+# === Questions to answer when generating a project from this template ===
+
+project_name:
+  type: str
+  help: What is your project name?
+  default: metpo-curation-workspace
+
+project_slug:
+  type: str
+  help: A slug of the name. Must be a valid Python package name.
+  default: metpo_curation
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z][_a-z0-9]+$',
+       ignorecase=False)) %}
+    project_slug must start with a lowercase letter, followed by lowercase
+    letters, digits, or underscores (no dashes).
+    {% endif %}
+
+email:
+  help: Email address of primary maintainer
+  type: str
+  default: your-email@lbl.gov
+
+full_name:
+  help: Full name of primary maintainer
+  type: str
+  default: Your Name
+
+github_org:
+  help: Github organization or user name
+  type: str
+  default: berkeleybop
+
+project_description:
+  help: A short description of the project
+  type: str
+  default: Curation workflow for METPO ontology definitions and metadata
+
+license:
+  help: Which license do you want for your project?
+  type: str
+  choices:
+    - MIT
+    - BSD-3-Clause
+    - Apache-2.0
+  default: BSD-3-Clause
+
+copyright_year:
+  help: The year of the first release
+  type: str
+  default: "{% now 'utc', '%Y' %}"
+
+google_sheet_id:
+  help: Google Sheets ID for ROBOT template (from the URL)
+  type: str
+  default: "1_Lr-9_5QHi8QLvRyTZFSciUhzGKD4DbUObyTpJ16_RU"
+
+google_sheet_gid:
+  help: Google Sheets GID for specific tab (from URL after gid=)
+  type: str
+  default: "355012485"
+
+num_curators:
+  help: Number of curators/interns
+  type: int
+  default: 3
+  validator: >-
+    {% if num_curators < 1 or num_curators > 10 %}
+    num_curators must be between 1 and 10
+    {% endif %}
+
+overlap_percentage:
+  help: Percentage of overlap between curator assignments (0-50)
+  type: int
+  default: 10
+  validator: >-
+    {% if overlap_percentage < 0 or overlap_percentage > 50 %}
+    overlap_percentage must be between 0 and 50
+    {% endif %}
+
+# === copier configuration options ===
+
+_subdirectory: template
+_min_copier_version: "9.4.0"
+_jinja_extensions:
+  - jinja2_time.TimeExtension
+
+_exclude:
+  - "copier.yaml"
+  - "copier.yml"
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".git"
+
+_skip_if_exists:
+  - LICENSE
+  - README.md
+  - prompts/executed/
+  - outputs/raw/
+  - outputs/reviewed/
+
+_message_after_copy: |
+
+  ╔═══════════════════════════════════════════════════════════════════════╗
+  ║        METPO CURATION WORKSPACE CREATED SUCCESSFULLY                  ║
+  ╚═══════════════════════════════════════════════════════════════════════╝
+
+  Next steps:
+
+  1. Navigate to your project:
+     cd {{ project_name }}
+
+  2. Install dependencies and setup:
+     just setup
+
+  3. Fetch and split assignments from Google Sheets:
+     just fetch-assignments
+
+  4. Read the documentation:
+     - README.md - Project overview and setup
+     - CURATION_GUIDE.md - Step-by-step workflow guide
+
+  5. Initialize git repository (if not already done):
+     git init
+     git add .
+     git commit -m "Initial commit from metpo-curation-copier"
+
+  Happy curating! Remember to follow OBO Foundry principles.

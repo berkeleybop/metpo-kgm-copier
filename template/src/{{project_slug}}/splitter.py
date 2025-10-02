@@ -26,9 +26,29 @@ class RobotTemplateRow:
         self.class_id = data.get('ID', '')
 
     def is_header_row(self) -> bool:
-        """Check if this is a ROBOT header row (starts with >, A, etc.)."""
+        """Check if this is a ROBOT header row.
+
+        ROBOT headers contain markers like:
+        - Columns starting with '>' (e.g., '>A', '>ID')
+        - Special values: 'A', 'AI', 'SPLIT=|', 'SC %', 'TYPE'
+        - Column names: 'ID', 'LABEL' (first row)
+        """
+        # Check if any value in the row has ROBOT markers
+        robot_markers = ['>', 'A ', 'AI ', 'SPLIT=|', 'SC %', 'TYPE', 'LABEL']
+        values = [str(v) for v in self.data.values()]
+
+        # First row often has: ID, LABEL, TYPE, etc.
+        # Second row has: ID, LABEL, TYPE, SC %, A IAO:..., >A IAO:..., etc.
+        has_markers = any(
+            any(marker in str(v) for marker in robot_markers)
+            for v in values
+        )
+
+        # Also check if first value is exactly 'ID' (common first header)
         first_value = next(iter(self.data.values())) if self.data else ''
-        return str(first_value).startswith('>') or str(first_value) in ['A', 'SPLIT=|']
+        is_id_row = str(first_value).strip() == 'ID'
+
+        return has_markers or is_id_row
 
 
 def fetch_google_sheet_as_tsv(sheet_id: str, gid: str) -> str:
